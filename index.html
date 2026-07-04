@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Best Aqua Care Technologies | Premium R.O. Solutions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #030707;
+    --deep: #061211;
+    --deep2: #0A1C1A;
+    --aqua: #3FE8D4;
+    --aqua-dim: #2AA695;
+    --mineral: #E8C468;
+    --pale: #EAF6F4;
+    --muted: #8AA8A4;
+    --line: rgba(63, 232, 212, 0.1);
+    --glass: rgba(10, 28, 26, 0.6);
+    --glass-border: rgba(63, 232, 212, 0.15);
+    --glow: 0 0 25px rgba(63, 232, 212, 0.3);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--ink); color: var(--pale);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--aqua); color: var(--ink); }
+
+  /* Loader */
+  #loader {
+    position: fixed; inset: 0; background: var(--ink); z-index: 9999;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 20px; transition: opacity .8s ease, visibility .8s ease;
+  }
+  #loader.hide { opacity: 0; visibility: hidden; }
+  .loader-mark { font-family: 'IBM Plex Mono', monospace; font-size: 14px; letter-spacing: .2em; color: var(--aqua); text-transform: uppercase; text-shadow: var(--glow); }
+  .loader-bar { width: 240px; height: 3px; background: rgba(255,255,255,0.05); position: relative; overflow: hidden; border-radius: 3px; }
+  .loader-fill { position: absolute; left: 0; top: 0; height: 100%; width: 0%; background: var(--aqua); transition: width .1s linear; box-shadow: var(--glow); }
+  .loader-pct { font-family: 'IBM Plex Mono', monospace; color: var(--pale); font-size: 13px; font-weight: 600; }
+
+  /* Nav */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 18px 5vw;
+    background: rgba(3, 7, 7, 0.75);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--glass-border);
+    transition: transform 0.4s ease;
+  }
+  .brand { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(16px, 2vw, 20px); letter-spacing: .03em; color: var(--pale); }
+  .brand span { color: var(--aqua); text-shadow: 0 0 12px rgba(63,232,212,0.4); }
+  .nav-links { display: flex; gap: 40px; list-style: none; align-items: center; }
+  .nav-links a {
+    color: var(--pale); text-decoration: none; font-size: 13px;
+    font-family: 'IBM Plex Mono', monospace; letter-spacing: .08em; text-transform: uppercase;
+    opacity: .7; transition: all .3s;
+  }
+  .nav-links a:hover { opacity: 1; color: var(--aqua); text-shadow: var(--glow); }
+  
+  .btn-primary {
+    background: linear-gradient(135deg, var(--aqua), var(--aqua-dim));
+    color: var(--ink) !important;
+    padding: 12px 24px; border-radius: 6px;
+    font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 14px;
+    text-decoration: none; box-shadow: 0 6px 20px rgba(63,232,212,0.25);
+    transition: all 0.3s ease !important; opacity: 1 !important;
+  }
+  .btn-primary:hover {
+    box-shadow: 0 8px 25px rgba(63,232,212,0.5); transform: translateY(-2px);
+  }
+  @media (max-width: 900px) { .nav-links li:not(.wa-btn) { display: none; } }
+
+  /* HERO / SCRUB SECTION */
+  #scrub-wrap { position: relative; height: 300vh; }
+  #scrub-sticky {
+    position: sticky; top: 0; height: 100vh; width: 100%; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 40%, #0a1f1d 0%, var(--ink) 80%);
+  }
+  #scrub-canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+  
+  .scrub-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(3,7,7,0.3) 0%, rgba(3,7,7,0) 40%, rgba(3,7,7,0.9) 100%);
+    pointer-events: none;
+  }
+  
+  /* Text Syncing Overlays */
+  .sync-text {
+    position: absolute; left: 8vw; top: 50%; transform: translateY(-50%);
+    width: 90%; max-width: 520px; z-index: 10; opacity: 0; 
+    transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    pointer-events: none;
+  }
+  .sync-text.active { opacity: 1; transform: translateY(-50%) translateX(30px); }
+  .sync-text h2 {
+    font-family: 'Space Grotesk', sans-serif; font-size: clamp(2.2rem, 5vw, 4rem);
+    line-height: 1.05; margin-bottom: 20px; letter-spacing: -0.02em;
+    background: linear-gradient(90deg, #fff, var(--aqua));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .sync-text p {
+    font-size: clamp(15px, 2vw, 17px); color: var(--muted); line-height: 1.6;
+    background: var(--glass); padding: 20px; border-left: 4px solid var(--aqua);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-radius: 0 12px 12px 0;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  }
+  .sync-img {
+    margin-top: 25px; width: 100%; max-width: 380px; border-radius: 12px;
+    border: 1px solid var(--glass-border); box-shadow: 0 15px 35px rgba(0,0,0,0.5), var(--glow);
+    display: block; object-fit: cover; transition: transform 0.4s ease;
+  }
+  
+  @media (max-width: 768px) {
+    .sync-text { left: 5vw; right: 5vw; top: 55%; text-align: left; }
+    .sync-text.active { transform: translateY(-50%) translateX(0); }
+    .sync-text p { border-left: none; border-top: 4px solid var(--aqua); border-radius: 0 0 12px 12px; padding: 15px; }
+    .sync-img { max-width: 100%; margin-top: 15px; }
+  }
+
+  /* Purity gauge */
+  .gauge {
+    position: absolute; right: 5vw; top: 50%; transform: translateY(-50%);
+    z-index: 15; display: flex; flex-direction: column; align-items: center; gap: 15px;
+  }
+  .gauge-track { width: 4px; height: 300px; background: rgba(255,255,255,0.05); position: relative; border-radius: 4px; }
+  .gauge-fill {
+    position: absolute; bottom: 0; left: 0; width: 100%; background: var(--aqua);
+    border-radius: 4px; box-shadow: 0 0 20px var(--aqua); transition: height 0.1s linear;
+  }
+  .gauge-label { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: var(--aqua); letter-spacing: .15em; writing-mode: vertical-rl; text-shadow: var(--glow); }
+  .gauge-pct { font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: var(--pale); font-weight: 600; }
+  @media (max-width: 768px) { .gauge { display: none; } }
+
+  .scroll-hint {
+    position: absolute; bottom: 6vh; left: 50%; transform: translateX(-50%); z-index: 15;
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--aqua);
+    letter-spacing: .2em; text-transform: uppercase;
+    display: flex; flex-direction: column; align-items: center; gap: 15px;
+  }
+  .scroll-hint .mouse {
+    width: 26px; height: 40px; border: 2px solid rgba(63,232,212,0.5); border-radius: 13px; position: relative;
+    box-shadow: inset 0 0 10px rgba(63,232,212,0.1);
+  }
+  .scroll-hint .wheel {
+    width: 4px; height: 8px; background: var(--aqua); border-radius: 2px;
+    position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+    animation: scrollWheel 2s infinite cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @keyframes scrollWheel { 0% { top: 6px; opacity: 1; height: 8px; } 100% { top: 22px; opacity: 0; height: 4px; } }
+
+  /* Sections Global */
+  section { padding: 140px 5vw; position: relative; }
+  .section-inner { max-width: 1200px; margin: 0 auto; }
+  .kicker { font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: var(--aqua); letter-spacing: .15em; text-transform: uppercase; margin-bottom: 24px; display: inline-block; padding: 6px 16px; background: rgba(63,232,212,0.1); border-radius: 30px; border: 1px solid var(--glass-border); }
+  h2.section-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(2.2rem, 4vw, 3.5rem); letter-spacing: -.02em; color: var(--pale); max-width: 850px; margin-bottom: 60px; line-height: 1.15; }
+
+  /* Reveal Animation */
+  .reveal { opacity: 0; transform: translateY(50px); transition: all 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .reveal.active { opacity: 1; transform: translateY(0); }
+
+  /* STATS WIDGET */
+  #stats { background: var(--ink); border-bottom: 1px solid var(--line); }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; text-align: center; }
+  .stat-card {
+    background: var(--glass); border: 1px solid var(--glass-border); padding: 50px 30px; border-radius: 16px;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.5s ease, border-color 0.5s ease;
+  }
+  .stat-card:hover { transform: translateY(-12px); box-shadow: 0 25px 50px rgba(63,232,212,0.15); border-color: rgba(63,232,212,0.4); }
+  .stat-card .num { font-family: 'Space Grotesk', sans-serif; font-size: clamp(3.5rem, 6vw, 4.5rem); font-weight: 700; color: var(--aqua); margin-bottom: 15px; line-height: 1; text-shadow: 0 0 30px rgba(63,232,212,0.4); }
+  .stat-card .desc { font-size: 17px; color: var(--pale); font-weight: 500; letter-spacing: 0.02em; }
+
+  /* SERVICES & SYSTEM ONLINE */
+  #services { background: radial-gradient(circle at top right, #0a1f1d, var(--ink)); }
+  .dashboard {
+    background: rgba(6, 18, 17, 0.8); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--glass-border); border-radius: 20px; padding: 50px;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.7), inset 0 0 40px rgba(63,232,212,0.03);
+    position: relative; overflow: hidden;
+  }
+  .dashboard::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--aqua), transparent); opacity: 0.6; }
+  .dash-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 25px; margin-bottom: 40px; }
+  .dash-title { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--aqua); letter-spacing: .15em; font-weight: 600; display: flex; align-items: center; gap: 12px; }
+  .pulse { width: 12px; height: 12px; background: var(--aqua); border-radius: 50%; box-shadow: 0 0 15px var(--aqua); animation: blink 1.5s infinite; }
+  @keyframes blink { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.85); } }
+  
+  .services-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; }
+  .service-panel { background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.03); padding: 40px; border-radius: 16px; transition: all 0.4s ease; }
+  .service-panel:hover { background: rgba(63,232,212,0.03); border-color: rgba(63,232,212,0.2); transform: translateY(-5px); }
+  .service-panel h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.6rem; color: var(--pale); margin-bottom: 25px; display: flex; align-items: center; gap: 12px; font-weight: 600; }
+  .service-panel h3::before { content: '>'; color: var(--aqua); font-family: 'IBM Plex Mono', monospace; font-weight: 700; }
+  .service-panel ul { list-style: none; }
+  .service-panel li { color: var(--muted); margin-bottom: 16px; padding-left: 24px; position: relative; line-height: 1.6; font-size: 16px; }
+  .service-panel li::before { content: ''; position: absolute; left: 0; top: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--aqua); box-shadow: 0 0 8px var(--aqua); }
+  @media (max-width: 768px) { .services-grid { grid-template-columns: 1fr; gap: 30px; } .dashboard { padding: 30px 20px; } .service-panel { padding: 25px; } }
+
+  /* PROCESS */
+  #process { background: var(--ink); border-top: 1px solid var(--line); }
+  .process-list { margin-top: 50px; }
+  .process-item {
+    display: grid; grid-template-columns: 100px 1fr 1fr; gap: 40px;
+    padding: 50px 0; border-bottom: 1px solid var(--line); align-items: center;
+    transition: background 0.4s ease, padding-left 0.4s ease;
+  }
+  .process-item:hover { background: linear-gradient(90deg, rgba(63,232,212,0.03), transparent); padding-left: 25px; }
+  .process-item .num { font-family: 'Space Grotesk', sans-serif; font-size: 3.5rem; font-weight: 700; color: rgba(63,232,212,0.15); line-height: 1; }
+  .process-item h3 { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: clamp(1.4rem, 2.5vw, 1.8rem); color: var(--pale); }
+  .process-item p { color: var(--muted); font-size: 16px; line-height: 1.7; }
+  @media (max-width: 768px) { .process-item { grid-template-columns: 1fr; padding: 35px 15px; gap: 20px; } .process-item:hover { padding-left: 15px; } .process-item .num { font-size: 2.5rem; } }
+
+  /* CONTACT / CTA */
+  #contact { background: var(--deep); border-top: 1px solid var(--line); text-align: center; padding: 180px 5vw; position: relative; overflow: hidden; }
+  #contact::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle at center, rgba(63,232,212,0.05) 0%, transparent 60%); pointer-events: none; }
+  .contact-inner { max-width: 750px; margin: 0 auto; position: relative; z-index: 2; }
+  .contact-inner h2 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(2.8rem, 6vw, 4.5rem); font-weight: 700; color: var(--pale); margin-bottom: 25px; line-height: 1.1; letter-spacing: -0.02em; }
+  .contact-inner p { font-size: clamp(16px, 2.5vw, 19px); color: var(--muted); line-height: 1.7; margin-bottom: 50px; }
+  .cta-big {
+    display: inline-flex; align-items: center; gap: 16px;
+    background: linear-gradient(135deg, #25D366, #128C7E); color: #fff;
+    padding: 22px 48px; border-radius: 60px; font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.3rem; font-weight: 700; text-decoration: none;
+    box-shadow: 0 15px 35px rgba(37,211,102,0.3); transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .cta-big:hover { transform: translateY(-8px) scale(1.03); box-shadow: 0 20px 50px rgba(37,211,102,0.5); }
+  .cta-big svg { width: 28px; height: 28px; }
+
+  footer {
+    padding: 40px 5vw; background: var(--ink); border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;
+  }
+  footer span { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--muted); letter-spacing: .05em; font-weight: 500; }
+  @media (max-width: 600px) { footer { flex-direction: column; text-align: center; } }
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-mark">Initializing System Engine</div>
+  <div class="loader-bar"><div class="loader-fill" id="loaderFill"></div></div>
+  <div class="loader-pct" id="loaderPct">0%</div>
+</div>
+
+<nav>
+  <div class="brand">BEST AQUA <span>CARE TECHNOLOGIES</span></div>
+  <ul class="nav-links">
+    <li><a href="#stats">Overview</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#process">Process</a></li>
+    <li class="wa-btn"><a href="https://wa.me/919894709191?text=Hello%20Best%20Aqua%20Care%2C%20I%20am%20interested%20in%20buying%20a%20new%20R.O.%20purifier" target="_blank" class="btn-primary">WhatsApp Us</a></li>
+  </ul>
+</nav>
+
+<div id="scrub-wrap">
+  <div id="scrub-sticky">
+    <canvas id="scrub-canvas"></canvas>
+    <div class="scrub-overlay"></div>
+    
+    <!-- Scrollytelling Overlays -->
+    <div class="sync-text" data-start="0" data-end="0.25">
+      <h2>Pure Water.<br>Precision Tech.</h2>
+      <p>Sales, installation, and doorstep service for RO purification systems. Engineered for Karur's demanding water conditions.</p>
+    </div>
+    <div class="sync-text" data-start="0.30" data-end="0.55">
+      <h2>Multi-Stage<br>Filtration</h2>
+      <p>Advanced RO + UV + UF purification ensures every drop is free from dissolved impurities, heavy metals, and pathogens.</p>
+      <img src="images/domestic_ro.png" alt="Domestic RO Purifier" class="sync-img">
+    </div>
+    <div class="sync-text" data-start="0.60" data-end="0.95">
+      <h2>Commercial<br>&amp; Industrial</h2>
+      <p>High capacity purification systems designed for demanding environments, equipped with smart TDS balancing and stainless steel vessels.</p>
+      <img src="images/commercial_ro.png" alt="Commercial RO Plant" class="sync-img">
+    </div>
+
+    <div class="gauge">
+      <span class="gauge-label">PURITY GAUGE</span>
+      <div class="gauge-track"><div class="gauge-fill" id="gaugeFill" style="height:0%"></div></div>
+      <span class="gauge-pct" id="gaugePct">0%</span>
+    </div>
+    
+    <div class="scroll-hint">
+      <div class="mouse"><div class="wheel"></div></div>
+      <span>Scroll</span>
+    </div>
+  </div>
+</div>
+
+<section id="stats">
+  <div class="section-inner">
+    <div class="stats-grid">
+      <div class="stat-card reveal">
+        <div class="num">25+</div>
+        <div class="desc">Years of Experience</div>
+      </div>
+      <div class="stat-card reveal">
+        <div class="num">3000+</div>
+        <div class="desc">Satisfied Customers</div>
+      </div>
+      <div class="stat-card reveal">
+        <div class="num">100%</div>
+        <div class="desc">Genuine Spare Parts</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="services">
+  <div class="section-inner">
+    <span class="kicker">System Capabilities</span>
+    <h2 class="section-title reveal">Comprehensive purification solutions for every environment.</h2>
+    
+    <div class="dashboard reveal">
+      <div class="dash-header">
+        <div class="dash-title">SYSTEM ONLINE // DIAGNOSTICS ACTIVE</div>
+        <div class="pulse"></div>
+      </div>
+      <div class="services-grid">
+        <div class="service-panel">
+          <h3>Domestic Systems</h3>
+          <ul>
+            <li>New RO System Installation (All Brands)</li>
+            <li>Annual Maintenance Contracts (AMC)</li>
+            <li>Filter & Membrane Replacement</li>
+            <li>Taste & Odor Correction</li>
+            <li>Pump & Electrical Repair</li>
+          </ul>
+        </div>
+        <div class="service-panel">
+          <h3>Industrial & Commercial</h3>
+          <ul>
+            <li>High-Capacity RO Plants (50LPH to 1000LPH)</li>
+            <li>Water Softener Systems</li>
+            <li>Industrial UV Disinfection</li>
+            <li>TDS Monitoring & Adjustment</li>
+            <li>Routine Plant Maintenance</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="process">
+  <div class="section-inner">
+    <span class="kicker">Service Protocol</span>
+    <h2 class="section-title reveal">Frictionless service from diagnosis to clean water.</h2>
+    
+    <div class="process-list">
+      <div class="process-item reveal">
+        <div class="num">01</div>
+        <h3>Direct Contact</h3>
+        <p>Message us on WhatsApp. Describe the issue—low flow, odd taste, a leak, or routine service. No call centers, just direct communication.</p>
+      </div>
+      <div class="process-item reveal">
+        <div class="num">02</div>
+        <h3>Rapid Dispatch</h3>
+        <p>A specialized technician is dispatched to your location in Karur, typically within the same day.</p>
+      </div>
+      <div class="process-item reveal">
+        <div class="num">03</div>
+        <h3>System Diagnostics</h3>
+        <p>We analyze the membrane, filters, pump, and electricals to identify the root cause with precision.</p>
+      </div>
+      <div class="process-item reveal">
+        <div class="num">04</div>
+        <h3>Resolution & Testing</h3>
+        <p>We install 100% genuine parts and rigorously test the TDS and flow rate before completing the job.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="contact-inner reveal">
+    <h2>Ready for perfect water?</h2>
+    <p>Contact Proprietor Jafar A. directly for immediate assistance, quotations, or to schedule a service visit today.</p>
+    <a href="https://wa.me/919894709191?text=Hello%20Best%20Aqua%20Care%2C%20I%20am%20interested%20in%20buying%20a%20new%20R.O.%20purifier" target="_blank" class="cta-big">
+      <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.888-.788-1.487-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/>
+      </svg>
+      Chat on WhatsApp
+    </a>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 BEST AQUA CARE TECHNOLOGIES, KARUR</span>
+  <span>PROP. JAFAR A. | PH: 81110 69191 / 98947 09191</span>
+</footer>
+
+<script>
+(function(){
+  const FRAME_COUNT = 240;
+  const canvas = document.getElementById('scrub-canvas');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const images = new Array(FRAME_COUNT);
+  const loaderFill = document.getElementById('loaderFill');
+  const loaderPct = document.getElementById('loaderPct');
+  const loader = document.getElementById('loader');
+  const gaugeFill = document.getElementById('gaugeFill');
+  const gaugePct = document.getElementById('gaugePct');
+  const syncTexts = document.querySelectorAll('.sync-text');
+  
+  let loadedCount = 0;
+  let currentFrame = 0;
+
+  function frameSrc(i){
+    const n = String(i+1).padStart(3,'0');
+    return 'frames/frame_' + n + '.jpg';
+  }
+
+  function preload(){
+    for(let i=0;i<FRAME_COUNT;i++){
+      const img = new Image();
+      img.onload = img.onerror = function(){
+        loadedCount++;
+        const pct = Math.round((loadedCount/FRAME_COUNT)*100);
+        loaderFill.style.width = pct + '%';
+        loaderPct.textContent = pct + '%';
+        if(loadedCount === FRAME_COUNT){
+          setTimeout(()=>{ loader.classList.add('hide'); }, 500);
+          drawFrame(0);
+        }
+      };
+      img.src = frameSrc(i);
+      images[i] = img;
+    }
+  }
+
+  function resizeCanvas(){
+    // Performance optimization: scale down canvas on mobile devices
+    const isMobile = window.innerWidth < 768;
+    const scaleFactor = isMobile ? 0.4 : 1;
+    const dpr = window.devicePixelRatio || 1;
+    
+    canvas.width = window.innerWidth * dpr * scaleFactor;
+    canvas.height = window.innerHeight * dpr * scaleFactor;
+    
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    
+    if(images[0] && images[0].complete) drawFrame(currentFrame || 0);
+  }
+
+  function drawFrame(index){
+    const img = images[index];
+    if(!img || !img.complete || img.naturalWidth === 0) return;
+    
+    const cw = canvas.width, ch = canvas.height;
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    // Reduce the visual scale of the RO purifier by multiplying by 0.75
+    const scale = Math.max(cw/iw, ch/ih) * 0.75;
+    const dw = iw*scale, dh = ih*scale;
+    const dx = (cw-dw)/2, dy = (ch-dh)/2;
+    
+    ctx.drawImage(img, dx, dy, dw, dh);
+  }
+
+  let ticking = false;
+  function onScroll(){
+    if(ticking) return;
+    ticking = true;
+    requestAnimationFrame(()=>{
+      // 1. Scrub Canvas
+      const wrap = document.getElementById('scrub-wrap');
+      const rect = wrap.getBoundingClientRect();
+      const total = wrap.offsetHeight - window.innerHeight;
+      let progress = (-rect.top) / total;
+      progress = Math.min(1, Math.max(0, progress));
+      
+      const frameIndex = Math.min(FRAME_COUNT-1, Math.floor(progress * FRAME_COUNT));
+      if (frameIndex !== currentFrame) {
+        currentFrame = frameIndex;
+        drawFrame(frameIndex);
+      }
+      
+      const pct = Math.round(progress*100);
+      if(gaugeFill) gaugeFill.style.height = pct + '%';
+      if(gaugePct) gaugePct.textContent = pct + '%';
+      
+      // 2. Scrollytelling Text Sync
+      syncTexts.forEach(el => {
+        const start = parseFloat(el.getAttribute('data-start'));
+        const end = parseFloat(el.getAttribute('data-end'));
+        if (progress >= start && progress <= end) {
+          el.classList.add('active');
+        } else {
+          el.classList.remove('active');
+        }
+      });
+      
+      ticking = false;
+    });
+  }
+
+  // Intersection Observer for scroll reveals
+  const revealElements = document.querySelectorAll('.reveal');
+  const revealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting) {
+        entry.target.classList.add('active');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -150px 0px' });
+  
+  revealElements.forEach(el => revealObserver.observe(el));
+
+  window.addEventListener('resize', resizeCanvas);
+  window.addEventListener('scroll', onScroll, {passive:true});
+  resizeCanvas();
+  preload();
+})();
+</script>
+
+</body>
+</html>
